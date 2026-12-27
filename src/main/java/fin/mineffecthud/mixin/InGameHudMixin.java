@@ -3,7 +3,6 @@ package fin.mineffecthud.mixin;
 import com.mojang.datafixers.util.Pair;
 import fin.mineffecthud.StatusEffectAttribute;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -37,11 +36,11 @@ public abstract class InGameHudMixin {
             method = "extractEffects",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
                     shift = At.Shift.AFTER
             )
     )
-    private void renderStatusEffectTimer(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci, @Local MobEffectInstance instance, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
+    private void renderStatusEffectTimer(GuiGraphicsExtractor graphics, CallbackInfo ci, @Local MobEffectInstance instance, @Local(ordinal = 2) int x, @Local(ordinal = 3) int y) {
         if (instance.isInfiniteDuration()) return;
 
         final Pair<Integer, Integer> p = STATUS_EFFECT_MAP.computeIfAbsent(
@@ -54,7 +53,7 @@ public abstract class InGameHudMixin {
         final int step = p.getFirst();
         final int color = p.getSecond();
 
-        context.fill(
+        graphics.fill(
                 drawX, drawY,
                 drawX + step, drawY + 1,
                 color
@@ -90,7 +89,7 @@ public abstract class InGameHudMixin {
 
     @Unique
     private int getStep(int curr, int max, int maxStep) {
-        return Mth.clamp(Math.round((float) (curr * maxStep) / max), 0, maxStep);
+        return Math.clamp(Math.round((float) (curr * maxStep) / max), 0, maxStep);
     }
 
     @Unique
